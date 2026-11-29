@@ -1,7 +1,7 @@
 # Космогония мира книги: «Будь» и грамматика творения
 
 Собрано 29 ноября 2026 из обсуждения автора с Claude; поправки 30 ноября.
-Опирается на сводку космогоний (проект claude.ai, `claude/kosmogonii-svodka.md`) и передачу 21 ноября ([peredacha-2026-11-21.md](peredacha-2026-11-21.md); в проекте — `claude/peredacha-mir-duhov-2026-11-21.md`).
+Опирается на сводку космогоний ([kosmogonii-svodka.md](kosmogonii-svodka.md); в проекте — `claude/kosmogonii-svodka.md`) и передачу 21 ноября ([peredacha-2026-11-21.md](peredacha-2026-11-21.md); в проекте — `claude/peredacha-mir-duhov-2026-11-21.md`).
 Копии: GitHub `docs/mir/kosmogoniya-mira-knigi.md` (ветка `mir-knigi`) и проект claude.ai `claude/kosmogoniya-mira-knigi.md` — держать одинаковыми.
 
 Пометки:
