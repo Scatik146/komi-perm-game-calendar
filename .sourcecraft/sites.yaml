@@ -1,0 +1,4 @@
+# SourceCraft Sites: тот же сайт, что на GitHub Pages. Готовый сайт кладёт в ветку sajt сборка
+# (.github/workflows/pages.yml → scripts/vetka-sajta.sh); зеркало переносит ветку на SourceCraft.
+site:
+  ref: sajt

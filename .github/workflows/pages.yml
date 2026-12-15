@@ -20,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # ветка sajt — копия сайта для SourceCraft
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,6 +42,9 @@ jobs:
           name: sajt-pr
           path: _site
           retention-days: 3
+      - name: Готовый сайт — в ветку sajt (зеркало SourceCraft, без перезаписи)
+        if: github.event_name != 'pull_request'
+        run: ./scripts/vetka-sajta.sh
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
