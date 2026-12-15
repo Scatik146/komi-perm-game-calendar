@@ -1,0 +1,133 @@
+/* Анбур: Noto Sans Old Permic (OFL), полная версия из Google Fonts —
+   в ней есть надстрочные знаки (U+0300–0313, титло U+0483), нужные для й, і, ё. */
+@font-face {
+  font-family: "Anbur";
+  font-display: swap;
+  src: url("fonts/NotoSansOldPermic-Regular.ttf") format("truetype");
+  unicode-range: U+10350-1037F, U+0300-036F, U+0483, U+20DB, U+25CC;
+}
+
+/* Знаки-пасы «Солнечной восьмёрки»: числа 1–8, восьмёрки, месяцы (область частного использования).
+   Шрифт собирает scripts/build-pasy.py; описание — docs/pasy.md. */
+@font-face {
+  font-family: "Pasy";
+  font-display: block;
+  src: url("fonts/Pasy.ttf") format("truetype");
+  unicode-range: U+E000-E0FF;
+}
+
+.anbur { font-family: "Anbur", "Pasy", var(--serif); font-feature-settings: normal; }
+.pas { font-family: "Pasy", var(--serif); line-height: 1; }
+.pas-month { font-size: 1.5em; vertical-align: -0.2em; }
+.pas-gap { display: inline-block; width: 0.6em; }
+
+
+.gen {
+  display: grid; gap: 1.5rem 3rem;
+  max-width: 68rem; margin: 0 auto; padding: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 60rem) {
+  .gen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .letters { grid-column: 1 / -1; }
+}
+
+.gen-out {
+  border: 1px solid var(--line); border-radius: 0.6rem;
+  padding: 1.5rem 1.25rem 1rem; min-height: 12rem;
+  background: rgba(255, 255, 255, 0.35);
+}
+.out {
+  margin: 0; font-size: clamp(2.6rem, 8vw, 4.2rem); line-height: 1.35;
+  overflow-wrap: anywhere; white-space: pre-wrap; min-height: 1.4em;
+}
+.out-src { margin: 0.5rem 0 1rem; color: var(--soft); font: 400 1.1rem/1.4 var(--serif); white-space: pre-wrap; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.lang { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-bottom: 0.5rem; color: var(--soft); }
+.lang small { font-size: 0.7rem; color: var(--soft); border: 1px solid var(--line); border-radius: 0.3rem; padding: 0 0.25rem; }
+.lang-note { margin: 0 0 0.6rem; }
+.lang input { accent-color: var(--accent); }
+
+textarea {
+  width: 100%; font: 400 1.25rem/1.4 var(--serif); color: var(--ink);
+  background: rgba(255, 255, 255, 0.6); border: 1px solid var(--line); border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem; resize: vertical;
+}
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Клавиатура: на каждой клавише — кириллица и буква анбура */
+.kbd { margin-top: 0.75rem; display: grid; gap: 0.35rem; user-select: none; }
+.kbd-row { display: flex; gap: 0.3rem; justify-content: center; }
+.key {
+  flex: 1 1 0; min-width: 0; max-width: 3.4rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0.3rem 0 0.25rem; border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.7); border: 1px solid var(--line);
+  line-height: 1.1;
+}
+.key .k-cyr { font: 700 1rem/1 var(--serif); }
+.key .k-anb { font-size: 1.15rem; color: var(--q-ryt); margin-top: 0.15rem; }
+.key.extra { background: #f3e7cf; }
+.key.loan { opacity: 0.6; border-style: dashed; }
+.key.wide { flex: 3 1 0; max-width: none; }
+.key.mid { flex: 1.6 1 0; max-width: 5rem; }
+.key:active { transform: translateY(1px); }
+
+.letter-table {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem;
+}
+.letter-table li {
+  display: grid; grid-template-columns: 2.6rem 1fr; gap: 0 0.5rem; align-items: center;
+  padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 0.4rem;
+}
+.letter-table .g { grid-row: span 4; font-size: 2rem; text-align: center; }
+.letter-table .c { font: 700 1rem/1.2 var(--serif); }
+.letter-table .n { font-size: 0.85rem; }
+.letter-table .b { font-size: 0.75rem; color: var(--soft); }
+.letter-table .w { grid-column: 2; font-size: 0.72rem; color: var(--soft); }
+.letter-table li.late { border-style: dashed; }
+.letter-table li.convention { border-style: dotted; }
+
+/* Знаки-пасы в генераторе */
+.pas-title { margin-top: 1.5rem; }
+.pas-toggle { display: block; margin: 0 0 0.6rem; color: var(--soft); font-size: 0.9rem; }
+.pas-toggle input { accent-color: var(--accent); }
+.pas-key { display: inline-flex; flex-direction: column; align-items: center; gap: 0.1rem; }
+.pas-key .k-pas { font-size: 2.4rem; line-height: 1; }
+.pas-key .k-cyr { font-size: 0.75rem; color: var(--soft); }
+.date-form { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 0.75rem; align-items: center; margin-top: 1rem; }
+.date-form .date-mode, .date-form .actions { grid-column: 1 / -1; }
+.date-mode { border: 0; padding: 0; margin: 0.25rem 0; display: grid; gap: 0.25rem; color: var(--soft); font-size: 0.9rem; }
+.date-mode input { accent-color: var(--accent); }
+
+/* Числа и даты: печатные или парадные знаки, три режима */
+.pas-style { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-bottom: 0.6rem; color: var(--soft); font-size: 0.9rem; }
+.pas-style input { accent-color: var(--accent); }
+.pas-toggle select { margin-left: 0.4rem; max-width: 100%; }
+.modes { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 1.25rem; border-bottom: 1px solid var(--line); }
+.modes [role="tab"] {
+  border: 1px solid var(--line); border-bottom: 0; border-radius: 0.4rem 0.4rem 0 0;
+  background: transparent; padding: 0.4rem 0.8rem; font-weight: 700; color: var(--soft);
+}
+.modes [aria-selected="true"] { background: rgba(255, 255, 255, 0.7); color: var(--ink); }
+.mode { padding: 0.75rem 0 0; }
+.mode .small { margin-top: 0; }
+.mode-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 0.75rem; align-items: center; }
+.mode-grid input, .mode-grid select { min-width: 0; font: inherit; }
+.preview {
+  margin: 0.75rem 0; padding: 0.6rem 0.8rem; min-height: 4.5rem;
+  border: 1px dashed var(--line); border-radius: 0.5rem; background: rgba(255, 255, 255, 0.35);
+}
+.pv-ru { margin: 0; font: 400 1rem/1.4 var(--serif); }
+.pv-signs { margin: 0.3rem 0 0; font-size: 2.6rem; line-height: 1.3; min-height: 1.3em; overflow-wrap: anywhere; }
+.pas-key .k-cyr { white-space: pre-line; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 30rem) { .pas-key .k-cyr { font-size: 0.6rem; } }
+textarea, .out-src { font-family: "Pasy", var(--serif); }
+.plank-title { font: 700 1rem/1.3 var(--serif); margin: 1.25rem 0 0.25rem; }
+.plank { margin: 0.5rem 0 0.75rem; }
+.plank svg { display: block; max-width: 100%; height: auto; }
+.coins { margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.coins label { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; }
+.coins input { width: 6rem; font: inherit; font-weight: 400; }
