@@ -42,6 +42,16 @@ jobs:
           name: sajt-pr
           path: _site
           retention-days: 3
+      - name: Общий скрипт ссылок SourceCraft (ii-komanda)
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          repository: Scatik146/ii-komanda
+          path: .ii-komanda
+          sparse-checkout: tools
+      - name: Копия сайта для SourceCraft — наши ссылки → SourceCraft, замок против утечек
+        if: github.event_name != 'pull_request'
+        run: node .ii-komanda/tools/sajt-sc.mjs _site _site-sc
       - name: Готовый сайт — в ветку sajt (зеркало SourceCraft, без перезаписи)
         if: github.event_name != 'pull_request'
         run: ./scripts/vetka-sajta.sh

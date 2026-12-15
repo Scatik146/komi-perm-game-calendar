@@ -1,4 +1,4 @@
-# SourceCraft Sites: тот же сайт, что на GitHub Pages. Готовый сайт кладёт в ветку sajt сборка
+# SourceCraft Sites: тот же сайт, что на GitHub Pages, но наши ссылки ведут на SourceCraft (ii-komanda tools/sajt-sc.mjs). Готовый сайт кладёт в ветку sajt сборка
 # (.github/workflows/pages.yml → scripts/vetka-sajta.sh); зеркало переносит ветку на SourceCraft.
 site:
   ref: sajt
