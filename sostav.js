@@ -846,7 +846,7 @@ function footHtml(credits = '') {
   const where = place ? `${place.name || 'Моё место'} (${place.lat.toFixed(2)}°, ${place.lon.toFixed(2)}°)` : '';
   const name = anbOnly() ? `«${W('Шонді кыкьямыс')}» — ${RU('игровая реконструкция для книги и настольной игры')}` : '«Солнечная восьмёрка» — игровая реконструкция для книги и настольной игры';
   return `<p class="sh-foot">${name}. ${RU(where)}. `
-    + `scatik146.github.io/komi-perm-game-calendar${credits ? `. ${credits}` : ''}</p>`;
+    + `scatik146.sourcecraft.site/komi-perm-game-calendar${credits ? `. ${credits}` : ''}</p>`;
 }
 
 /* ---------- сборка ---------- */
