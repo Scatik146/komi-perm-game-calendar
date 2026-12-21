@@ -291,6 +291,7 @@ function drawMoon(svg, hOf) {
 const R_APOGEJ = R;
 const SHAG_APOGEYA = 29;
 const BLIZKO_APOGEJ = 0.65;
+const POD_TOCHKAMI = 33;   // в «Комбо» сдвинутый знак уходит ещё глубже — под точки молитв
 
 // luchi: n лучей от радиуса r1 до r2, первый — под углом ot (градусы, 0 — вправо)
 function luchi(n, r1, r2, ot = 0, shagUgla = 360 / n) {
@@ -350,6 +351,13 @@ function ryadom(h1, h2) {
   return Math.min(span(h1, h2), span(h2, h1)) < BLIZKO_APOGEJ;
 }
 
+// radiusApogeya: где стоит знак, если рядом уже занято sosedi мест
+function radiusApogeya(sosedi) {
+  let r = R_APOGEJ - sosedi * SHAG_APOGEYA;
+  if (sosedi > 0 && kombo()) r -= POD_TOCHKAMI;
+  return r;
+}
+
 // drawApogei: знаки всех апогеев суток на ободе; занято Луной или другим знаком — тот же час, но ближе к центру
 function drawApogei(svg, hOf) {
   const fmt = civilFormat(place.tz, false);
@@ -358,7 +366,7 @@ function drawApogei(svg, hOf) {
   for (const e of apogei.spisok) {
     const h = hOf(e.t);
     const sosedi = zanyato.filter((x) => ryadom(x, h)).length;
-    znakApogeya(g, e, h, R_APOGEJ - sosedi * SHAG_APOGEYA, fmt);
+    znakApogeya(g, e, h, radiusApogeya(sosedi), fmt);
     zanyato.push(h);
   }
 }
