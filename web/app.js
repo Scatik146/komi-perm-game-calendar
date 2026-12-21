@@ -285,12 +285,12 @@ function drawMoon(svg, hOf) {
   moonGlyph(mg, mx, my, 8, moonPhase(glyphAt));
 }
 
-/* ---------- апогеи небесных событий: знак на луче того часа, когда событие в высшей точке ---------- */
+/* ---------- апогеи небесных событий: знак на ободе у того часа, когда событие в высшей точке ---------- */
 
-// R_APOGEJ, SHAG_APOGEYA, BLIZKO_APOGEJ: радиус знака; сдвиг к центру, если знаки рядом; «рядом» — часов на круге
-const R_APOGEJ = 102;
-const SHAG_APOGEYA = 30;
-const BLIZKO_APOGEJ = 1.2;
+// R_APOGEJ, SHAG_APOGEYA, BLIZKO_APOGEJ: знак сидит на ободе; сдвиг к центру, если место занято; «рядом» — часов на круге
+const R_APOGEJ = R;
+const SHAG_APOGEYA = 29;
+const BLIZKO_APOGEJ = 0.65;
 
 // luchi: n лучей от радиуса r1 до r2, первый — под углом ot (градусы, 0 — вправо)
 function luchi(n, r1, r2, ot = 0, shagUgla = 360 / n) {
@@ -327,14 +327,11 @@ function vidApogeya(id) {
   return vid;
 }
 
-// znakApogeya: луч от знака к краю круга и сам знак с подсказкой
+// znakApogeya: знак с подсказкой, серединой — на часе апогея
 function znakApogeya(g, e, h, r, fmt) {
   const [x1, y1] = point(h, r);
-  const [x2, y2] = point(h, R);
   const znak = el('g', { class: 'apogej', 'data-t': e.t }, g);
   el('title', {}, znak).textContent = `${e.ru} — ${fmt.format(e.t)}`;
-  el('line', { x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2), class: 'ap-luch' }, znak);
-  el('circle', { cx: f(x2), cy: f(y2), r: 3.5, class: 'ap-tochka' }, znak);
   const ris = el('g', { transform: `translate(${f(x1)},${f(y1)})` }, znak);
   el('circle', { r: 13, class: 'ap-fon' }, ris);
   const { c, d } = ZNAKI_APOGEYA[vidApogeya(e.id)];
@@ -342,17 +339,27 @@ function znakApogeya(g, e, h, r, fmt) {
   for (const [cx, cy, rr, polnyj] of c) el('circle', { cx, cy, r: rr, class: polnyj ? 'ap-telo' : 'ap-liniya' }, ris);
 }
 
-// drawApogei: знаки всех апогеев суток; близкие по времени — друг за другом к центру
+// chasZnakaLuny: у какого часа круга стоит знак Луны (кульминация, а без неё — «сейчас»)
+function chasZnakaLuny(hOf) {
+  const transit = moon.events.find((e) => e.type === 'transit');
+  return hOf(transit ? transit.t : state.now);
+}
+
+// ryadom: два часа круга ближе BLIZKO_APOGEJ (в любую сторону)
+function ryadom(h1, h2) {
+  return Math.min(span(h1, h2), span(h2, h1)) < BLIZKO_APOGEJ;
+}
+
+// drawApogei: знаки всех апогеев суток на ободе; занято Луной или другим знаком — тот же час, но ближе к центру
 function drawApogei(svg, hOf) {
   const fmt = civilFormat(place.tz, false);
   const g = el('g', { class: 'apogei' }, svg);
-  let proshlyj = null;
-  let r = R_APOGEJ;
+  const zanyato = [chasZnakaLuny(hOf)];
   for (const e of apogei.spisok) {
     const h = hOf(e.t);
-    r = proshlyj !== null && span(proshlyj, h) < BLIZKO_APOGEJ ? r - SHAG_APOGEYA : R_APOGEJ;
-    znakApogeya(g, e, h, r, fmt);
-    proshlyj = h;
+    const sosedi = zanyato.filter((x) => ryadom(x, h)).length;
+    znakApogeya(g, e, h, R_APOGEJ - sosedi * SHAG_APOGEYA, fmt);
+    zanyato.push(h);
   }
 }
 
