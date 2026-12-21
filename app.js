@@ -31,6 +31,8 @@ let sutkiN = null;     // сутки намаза: { start, end, sobytiya, stupe
 let zmanimy = null;    // data/zmanim.json: названия зманим
 let sutkiZ = null;     // сутки зманим: { start, end, sobytiya, zalivka, zameny, vid } или null
 let imenaK = null;     // какие времена идут в слои комбо: { iudaizm: [...], islam: [...] }
+let nebo = null;       // engine/nebo.js: грузится после часов (большая библиотека); null — ещё нет или не загрузилась
+let apogei = { klyuch: '', spisok: [] };   // апогеи небесных событий этих суток; ключ — место и начало суток
 let sloiK = null;      // слои комбо: { iudaizm, islam } — { tochki, net, stupen } или null
 
 /* ---------- данные ---------- */
@@ -259,6 +261,7 @@ function drawDialIgrovoj(svg) {
   }
 
   drawMoon(svg, hOf);
+  drawApogei(svg, hOf);
   drawGnomon(svg);
 }
 
@@ -280,6 +283,118 @@ function drawMoon(svg, hOf) {
   const glyphAt = transit ? transit.t : state.now;
   const [mx, my] = point(hOf(glyphAt), R_MOON);
   moonGlyph(mg, mx, my, 8, moonPhase(glyphAt));
+}
+
+/* ---------- апогеи небесных событий: знак на ободе у того часа, когда событие в высшей точке ---------- */
+
+// R_APOGEJ, SHAG_APOGEYA, BLIZKO_APOGEJ: знак сидит на ободе; сдвиг к центру, если место занято; «рядом» — часов на круге
+const R_APOGEJ = R;
+const SHAG_APOGEYA = 29;
+const BLIZKO_APOGEJ = 0.65;
+const POD_TOCHKAMI = 33;   // в «Комбо» сдвинутый знак уходит ещё глубже — под точки молитв
+
+// luchi: n лучей от радиуса r1 до r2, первый — под углом ot (градусы, 0 — вправо)
+function luchi(n, r1, r2, ot = 0, shagUgla = 360 / n) {
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = ((ot + i * shagUgla) * Math.PI) / 180;
+    d += `M${f(r1 * Math.cos(a))},${f(r1 * Math.sin(a))}L${f(r2 * Math.cos(a))},${f(r2 * Math.sin(a))}`;
+  }
+  return d;
+}
+
+// ZNAKI_APOGEYA: рисунки в круге радиуса 12, одна толщина линии; c — кружки [x, y, r, закрашен], d — линии
+const ZNAKI_APOGEYA = {
+  solncestoyanie: { c: [[0, 0, 3.6, true]], d: luchi(8, 5.8, 9) },
+  ravnodenstvie: { c: [[0, 0, 5.5, false]], d: 'M-9,0H9M0,-5.5V-9M0,5.5V9' },
+  potok: { c: [[-4, 4, 2.4, true]], d: 'M-1.5,1.5L7,-7M-4,-1L1,-6M1,4L6,-1' },
+  superlunie: { c: [[0, 0, 5, true], [0, 0, 8.2, false]], d: '' },
+  zatmenie: { c: [[-2, 0, 6, false], [2.6, 0, 6, true]], d: '' },
+  kovsh: { c: [[-8, -4, 1.2, true], [-4.5, -4, 1.2, true], [-1.5, -1.5, 1.2, true], [1.5, 0, 1.2, true], [2, 4.5, 1.2, true], [7.5, 4.5, 1.2, true], [8, -0.5, 1.2, true]], d: 'M-8,-4L-4.5,-4L-1.5,-1.5L1.5,0L2,4.5L7.5,4.5L8,-0.5L1.5,0' },
+  'belye-nochi': { c: [], d: `M-9,3H9M-4.5,3A4.5,4.5 0 0 1 4.5,3M-5,6.5H5${luchi(3, 6.2, 9, -135, 45).replace(/,(-?[\d.]+)/g, (_, y) => `,${f(+y + 3)}`)}` },
+};
+
+// VID_APOGEYA: какой рисунок у события (id — engine/nebo.js)
+const VID_APOGEYA = {
+  'solncestoyanie-l': 'solncestoyanie', 'solncestoyanie-z': 'solncestoyanie',
+  'ravnodenstvie-v': 'ravnodenstvie', 'ravnodenstvie-o': 'ravnodenstvie',
+  perseidy: 'potok', geminidy: 'potok',
+};
+
+// vidApogeya: ключ рисунка; все затмения — один рисунок, остальные события — по своему id
+function vidApogeya(id) {
+  let vid = VID_APOGEYA[id] || id;
+  if (id.startsWith('luna-') || id.startsWith('solnce-')) vid = 'zatmenie';
+  return vid;
+}
+
+// znakApogeya: знак с подсказкой, серединой — на часе апогея
+function znakApogeya(g, e, h, r, fmt) {
+  const [x1, y1] = point(h, r);
+  const znak = el('g', { class: 'apogej', 'data-t': e.t }, g);
+  el('title', {}, znak).textContent = `${e.ru} — ${fmt.format(e.t)}`;
+  const ris = el('g', { transform: `translate(${f(x1)},${f(y1)})` }, znak);
+  el('circle', { r: 13, class: 'ap-fon' }, ris);
+  const { c, d } = ZNAKI_APOGEYA[vidApogeya(e.id)];
+  if (d) el('path', { d, class: 'ap-liniya' }, ris);
+  for (const [cx, cy, rr, polnyj] of c) el('circle', { cx, cy, r: rr, class: polnyj ? 'ap-telo' : 'ap-liniya' }, ris);
+}
+
+// chasZnakaLuny: у какого часа круга стоит знак Луны (кульминация, а без неё — «сейчас»)
+function chasZnakaLuny(hOf) {
+  const transit = moon.events.find((e) => e.type === 'transit');
+  return hOf(transit ? transit.t : state.now);
+}
+
+// ryadom: два часа круга ближе BLIZKO_APOGEJ (в любую сторону)
+function ryadom(h1, h2) {
+  return Math.min(span(h1, h2), span(h2, h1)) < BLIZKO_APOGEJ;
+}
+
+// radiusApogeya: где стоит знак, если рядом уже занято sosedi мест
+function radiusApogeya(sosedi) {
+  let r = R_APOGEJ - sosedi * SHAG_APOGEYA;
+  if (sosedi > 0 && kombo()) r -= POD_TOCHKAMI;
+  return r;
+}
+
+// drawApogei: знаки всех апогеев суток на ободе; занято Луной или другим знаком — тот же час, но ближе к центру
+function drawApogei(svg, hOf) {
+  const fmt = civilFormat(place.tz, false);
+  const g = el('g', { class: 'apogei' }, svg);
+  const zanyato = [chasZnakaLuny(hOf)];
+  for (const e of apogei.spisok) {
+    const h = hOf(e.t);
+    const sosedi = zanyato.filter((x) => ryadom(x, h)).length;
+    znakApogeya(g, e, h, radiusApogeya(sosedi), fmt);
+    zanyato.push(h);
+  }
+}
+
+// najtiApogei: посчитать апогеи этих суток один раз (место и сутки те же — не пересчитывать)
+function najtiApogei() {
+  const klyuch = `${place.lat} ${place.lon} ${state.sutki.start}`;
+  if (nebo && apogei.klyuch !== klyuch) apogei = { klyuch, spisok: nebo.apogeiSutok(state.sutki, place) };
+  if (!nebo) apogei = { klyuch: '', spisok: [] };
+}
+
+// kogdaApogej: «через 2 ч 5 мин» или «уже прошёл»
+function kogdaApogej(t, now) {
+  return t > now ? `через ${duration(t - now)}` : 'уже прошёл';
+}
+
+// tickApogei: строка под часами и бледность прошедших знаков
+function tickApogei(now) {
+  const fmt = civilFormat(place.tz, false);
+  const stroki = apogei.spisok.map((e) => `${e.ru}${e.note ? ` (${e.note})` : ''}: апогей в ${fmt.format(e.t)}, ${kogdaApogej(e.t, now)}.`);
+  const tekst = stroki.join(' ');
+  if ($('apogei').textContent !== tekst) $('apogei').textContent = tekst;
+  $('dial').querySelectorAll('.apogej').forEach((z) => z.classList.toggle('past', Number(z.dataset.t) <= now));
+}
+
+// podklyuchitNebo: догрузить расчёт неба; не вышло — часы работают без знаков
+function podklyuchitNebo() {
+  import('./engine/nebo.js').then((m) => { nebo = m; recompute(); }).catch(() => {});
 }
 
 // drawGnomon: стрелка-тень и гномон
@@ -894,6 +1009,7 @@ function tick() {
   moveShadow(now);
   const sub = subdivisionAt(now, state.current, state.next, names.subdivisions);
   $('sub').textContent = `доля ${sub.index} из ${sub.of}`;
+  tickApogei(now);
   tickRezhima(now);
 }
 
@@ -904,6 +1020,7 @@ function recompute() {
   sutkiN = sutkiNamaza(state.now, place.lat, place.lon);
   sutkiZ = sutkiZmanim(state.now, place.lat, place.lon);
   sloiK = nastrojka.rezhim === 'kombo' ? sloiKombo(state.sutki, place.lat, place.lon, nastrojka.sloi, imenaK) : null;
+  najtiApogei();
   drawDial();
   renderText();
   if (musulmanskij()) renderNamaz();
@@ -996,6 +1113,7 @@ async function start() {
   UZKIJ_EKRAN.addEventListener('change', recompute);
   podklyuchitNastrojku();
   fillPlaces();
+  podklyuchitNebo();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) recompute(); });
 
