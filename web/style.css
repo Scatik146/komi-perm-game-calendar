@@ -126,6 +126,14 @@ main {
 .moon-arc { fill: none; stroke: #c7cdd6; stroke-width: 4; stroke-linecap: round; opacity: 0.9; }
 .moon-dark { fill: #3a4252; stroke: #c7cdd6; stroke-width: 1; }
 .moon-lit { fill: #eef1f5; }
+.ap-luch { stroke: var(--sun); stroke-width: 2; }
+.ap-tochka { fill: var(--sun); stroke: #1d2430; stroke-width: 1; }
+.ap-fon { fill: #1d2430; stroke: var(--sun); stroke-width: 1.5; }
+.ap-liniya { fill: none; stroke: var(--sun); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ap-telo { fill: var(--sun); }
+.apogej.past { opacity: 0.55; }
+.apogei-tekst { margin: 0 0 1.25rem; font-weight: 700; }
+.apogei-tekst:empty { display: none; }
 .moon { margin: 0 0 1.5rem; }
 .moon p { margin: 0; }
 .shadow { fill: rgba(16, 20, 26, 0.78); stroke: rgba(255, 255, 255, 0.75); stroke-width: 1; stroke-linejoin: round; }

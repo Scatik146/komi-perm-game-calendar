@@ -6,7 +6,7 @@ import {
   orthodoxEaster, orthodoxEvents, muslimEvents, jewishEvents, julianFromK, kFromJulian,
 } from '../engine/prazdniki.js';
 import { hebrewFromK, kFromHebrew, hebrewYearDays } from '../engine/evrei.js';
-import { astroEvents, isSupermoon } from '../engine/nebo.js';
+import { astroEvents, apogeiSutok, isSupermoon } from '../engine/nebo.js';
 import { yearStart } from '../engine/kalendar.js';
 
 const DAY = 86400000;
@@ -103,5 +103,30 @@ test('затмения по месту: 12.08.2026 в крае не видно, 
   assert.ok(s2030.some((e) => e.id.startsWith('solnce')));
 });
 
+test('апогеи суток: солнцестояние 21.12.2026, суперлуние 24.12, полночь Ковша, пустой день', () => {
+  const vSutkah = (z) => apogeiSutok(stateAt(Date.parse(z), kudymkar).sutki, kudymkar);
+  const zima = vSutkah('2026-12-21T20:00Z');
+  assert.deepEqual(zima.map((e) => e.id), ['solncestoyanie-z']);
+  assert.ok(Math.abs(zima[0].t - Date.parse('2026-12-21T20:50Z')) < 90000);
+  // в следующих сутках (после заката 22.12) знака нет
+  assert.deepEqual(vSutkah('2026-12-22T14:00Z'), []);
+  assert.deepEqual(vSutkah('2026-12-23T20:00Z').map((e) => e.id), ['superlunie']);
+  // у Ковша апогей — солнечная полночь: истинное солнечное время около 0 часов
+  const kovsh = vSutkah('2026-03-10T19:00Z').find((e) => e.id === 'kovsh');
+  const h = apparentSolarTime(kovsh.t, kudymkar.lon);
+  assert.ok(Math.min(h, 24 - h) < 0.02, String(h));
+  // затмение и суперлуние в одних сутках — оба, по порядку времени
+  assert.deepEqual(vSutkah('2028-01-12T03:00Z').map((e) => e.id), ['superlunie', 'luna-partial']);
+});
+
+test('апогеи: посуточный поиск за три года не теряет ни одного события с точным временем', () => {
+  const k0 = k('2026-01-01');
+  const vse = astroEvents(k0, k0 + 1100, kudymkar, { phases: false }).filter((e) => e.t);
+  assert.ok(vse.some((e) => e.id === 'perseidy') && vse.some((e) => e.id === 'geminidy'));
+  const poteryany = vse.filter((e) => !apogeiSutok(stateAt(e.t, kudymkar).sutki, kudymkar).some((x) => x.id === e.id));
+  assert.deepEqual(poteryany.map((e) => e.id), []);
+});
+
+import { stateAt, apparentSolarTime } from '../engine/index.js';
 import * as A from '../engine/astronomy.js';
 function makeT(s) { return A.MakeTime(new Date(s)); }

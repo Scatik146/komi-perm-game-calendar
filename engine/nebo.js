@@ -51,8 +51,13 @@ function seasonEvents(k0, k1, place, out) {
   }
 }
 
+// sunLongitudeDay: ближайший после дня k0 − 2 момент, когда долгота Солнца равна lon.
+// Ищем в узком окне около оценки: окно в целый год и больше поиск библиотеки не выдерживает и теряет событие.
 function sunLongitudeDay(lon, k0) {
-  const t = A.SearchSunLongitude(lon, toTime((k0 - 2) * DAY_MS), 400);
+  const ot = toTime((k0 - 2) * DAY_MS);
+  const ostalos = (lon - A.SunPosition(ot).elon + 360) % 360;
+  const ocenka = (ostalos / 360) * 365.2422;
+  const t = A.SearchSunLongitude(lon, ot.AddDays(Math.max(0, ocenka - 6)), 12);
   return t ? msOf(t) : null;
 }
 
@@ -87,8 +92,7 @@ function meteorEvents(k0, k1, place, out) {
 
 /** Высота Солнца в местную солнечную полночь перед полднем дня k. */
 function midnightAltitude(k, place) {
-  const mid = (solarNoon(k - 1, place.lon) + solarNoon(k, place.lon)) / 2;
-  return sunAltitude(mid, place.lat, place.lon);
+  return sunAltitude(polnochDnya(k, place), place.lat, place.lon);
 }
 
 function whiteNightEvents(k0, k1, place, out) {
@@ -227,6 +231,29 @@ export function astroEvents(k0, k1, place, opts = {}) {
   moonEventsRange(k0, k1, place, out, opts);
   eclipseEvents(k0, k1, place, out);
   return out;
+}
+
+// polnochDnya: местная солнечная полночь календарных суток k (они начались на закате накануне)
+function polnochDnya(k, place) {
+  return (solarNoon(k - 1, place.lon) + solarNoon(k, place.lon)) / 2;
+}
+
+// migApogeya: момент апогея события; у Ковша и белых ночей точного момента нет — это солнечная полночь
+function migApogeya(e, place) {
+  return e.t === undefined ? polnochDnya(e.k, place) : e.t;
+}
+
+/**
+ * Апогеи астрономических событий в сутках {start, end} (от заката до заката) для места, по времени.
+ * Четверти Луны не входят: фаза уже показана на полосе Луны.
+ */
+export function apogeiSutok({ start, end }, place) {
+  const k0 = Math.floor(start / DAY_MS) - 1;
+  const k1 = Math.floor(end / DAY_MS) + 1;
+  return astroEvents(k0, k1, place, { phases: false })
+    .map((e) => ({ id: e.id, ru: e.ru, note: e.note || '', t: migApogeya(e, place) }))
+    .filter((e) => e.t >= start && e.t < end)
+    .sort((a, b) => a.t - b.t);
 }
 
 /** Фаза Луны для дня k (полдень по UTC): освещённость 0…1 и возраст 0…1. */
