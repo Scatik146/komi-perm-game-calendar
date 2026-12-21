@@ -340,3 +340,17 @@ body:not([data-rezhim="kombo"]) .kombo-info { display: none; }
 .kombo [lang="he"], .kombo [lang="ar"] { font: 400 1.1rem var(--serif); margin-left: 0.5em; color: var(--soft); }
 .kombo-podskazka { min-height: 1.5em; margin: 0 0 0.25rem; font-weight: 700; }
 #kombo-zametki:empty { display: none; }
+
+/* Праздники на игровом круге: кольцо снаружи, цвет веры — как на листах «Составить календарь» */
+:root { --c-prav-tekst: #b2302a; }
+body[data-quarter="oy"], body[data-quarter="ryt"] { --c-prav-tekst: #f0958c; }
+.prazdnik { fill: none; stroke-width: 4; }
+.prazdnik.orthodox { stroke: var(--c-prav-tekst); }
+.prazdnik.muslim { stroke: var(--c-musl-tekst); }
+.prazdnik.jewish { stroke: var(--c-iud-tekst); }
+.prazdniki { margin: 0 0 0.5rem; font-weight: 700; }
+.prazdniki:empty { display: none; }
+.prazdnik-imya { display: block; }
+.prazdnik-imya.orthodox { color: var(--c-prav-tekst); }
+.prazdnik-imya.muslim { color: var(--c-musl-tekst); }
+.prazdnik-imya.jewish { color: var(--c-iud-tekst); }

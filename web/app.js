@@ -2,6 +2,7 @@ import {
   stateAt, apparentSolarTime, subdivisionsOf, subdivisionAt, moonEvents, moonPhase, makeTransliterator,
   SUTKI_ORDER, numberSign, prochestNastrojku, zapisatNastrojku, vybratRezhim, vybratSloi,
   sutkiNamaza, sleduyushcheeSobytie, tekushcheeSobytie, sutkiZmanim,
+  calendarDayAt, orthodoxEvents, muslimEvents, jewishEvents,
   sloiKombo, imenaIudeev, imenaMusulman, vseTochki, sleduyushchayaTochka,
 } from './engine/index.js';
 
@@ -261,6 +262,7 @@ function drawDialIgrovoj(svg) {
   }
 
   drawMoon(svg, hOf);
+  drawPrazdniki(svg, hOf);
   drawApogei(svg, hOf);
   drawGnomon(svg);
 }
@@ -363,6 +365,52 @@ function drawApogei(svg, hOf) {
   }
 }
 
+/* ---------- праздники: кольца цвета веры снаружи круга ---------- */
+
+// R_PRAZDNIK, SHAG_PRAZDNIKA: первое кольцо — дальше знаков-пасов; следующее — ещё дальше
+const R_PRAZDNIK = 222;
+const SHAG_PRAZDNIKA = 6;
+
+let prazdniki = [];   // праздники этих суток: { ru, kp, kind, night }
+
+// najtiPrazdniki: праздники трёх вер в этих сутках (сутки и праздник — от заката до заката)
+function najtiPrazdniki() {
+  const { k } = calendarDayAt((state.sutki.start + state.sutki.end) / 2, place);
+  prazdniki = [...orthodoxEvents(k, k), ...jewishEvents(k, k), ...muslimEvents(k, k)].filter((e) => e.k === k && !e.minor);
+}
+
+// dugaPrazdnika: дуга радиуса r от часа h на s часов
+function dugaPrazdnika(g, e, h, s, r) {
+  const pts = [];
+  for (let i = 0; i <= 96; i++) pts.push(point(h + (s * i) / 96, r).map(f).join(','));
+  const duga = el('path', { d: `M${pts.join('L')}`, class: `prazdnik ${e.kind}` }, g);
+  el('title', {}, duga).textContent = e.ru;
+}
+
+// drawPrazdniki: по кольцу на веру; у ночного праздника — только ночь, от заката до восхода
+function drawPrazdniki(svg, hOf) {
+  const g = el('g', {}, svg);
+  const h0 = hOf(state.sutki.start);
+  const voshod = state.sutki.rubezhi.find((x) => x.id === 'V');
+  const very = [...new Set(prazdniki.map((e) => e.kind))];
+  very.forEach((vera, i) => {
+    const svoi = prazdniki.filter((e) => e.kind === vera);
+    const nochnoj = svoi.every((e) => e.night) && voshod;
+    const s = nochnoj ? span(h0, hOf(voshod.t)) : 24;
+    dugaPrazdnika(g, { kind: vera, ru: svoi.map((e) => e.ru).join(', ') }, h0, s, R_PRAZDNIK + i * SHAG_PRAZDNIKA);
+  });
+}
+
+// renderPrazdniki: названия праздников цветом веры, русское — первым
+function renderPrazdniki() {
+  $('prazdniki').replaceChildren(...prazdniki.map((e) => {
+    const stroka = document.createElement('span');
+    stroka.className = `prazdnik-imya ${e.kind}`;
+    stroka.textContent = e.ru + (e.kp && e.kp !== e.ru ? ` (${e.kp})` : '') + (e.night ? ' — ночь' : '');
+    return stroka;
+  }));
+}
+
 // najtiApogei: посчитать апогеи этих суток один раз (место и сутки те же — не пересчитывать)
 function najtiApogei() {
   const klyuch = `${place.lat} ${place.lon} ${state.sutki.start}`;
@@ -414,6 +462,7 @@ let opisIgrovoj = null;   // описание игрового круга для
 
 // VIEWBOX_OBYCHNYJ, VIEWBOX_ZMANIM: поле круга; у зманим шире — для второго круга подписей снаружи
 const VIEWBOX_OBYCHNYJ = '-222 -222 444 444';
+const VIEWBOX_PRAZDNIKI = '-240 -240 480 480';   // место для колец праздников
 const VIEWBOX_ZMANIM = '-262 -262 524 524';
 const VIEWBOX_ZMANIM_UZKIJ = '-236 -236 472 472';
 
@@ -426,6 +475,7 @@ function drawDial() {
   svg.querySelectorAll(':scope > :not(desc)').forEach((n) => n.remove());
   svg.setAttribute('viewBox', VIEWBOX_OBYCHNYJ);
   svg.classList.remove('uzkij');
+  if (!musulmanskij() && !evrejskij()) svg.setAttribute('viewBox', VIEWBOX_PRAZDNIKI);
   if (opisIgrovoj === null) opisIgrovoj = $('dial-desc').textContent;
   $('dial-desc').textContent = opisIgrovoj;
   if (musulmanskij()) drawDialNamaz(svg);
@@ -1013,8 +1063,10 @@ function recompute() {
   sutkiZ = sutkiZmanim(state.now, place.lat, place.lon);
   sloiK = nastrojka.rezhim === 'kombo' ? sloiKombo(state.sutki, place.lat, place.lon, nastrojka.sloi, imenaK) : null;
   najtiApogei();
+  najtiPrazdniki();
   drawDial();
   renderText();
+  renderPrazdniki();
   if (musulmanskij()) renderNamaz();
   if (evrejskij()) renderZmanim();
   if (kombo()) renderKombo();
