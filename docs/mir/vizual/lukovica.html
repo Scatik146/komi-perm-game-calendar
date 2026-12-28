@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Луковица — 81 имя: куб и тор</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14161c;--pan:#1c1f28;--line:#2e3340;--tx:#e8e4da;--mut:#9a978b;--gold:#e2b64a;
+--c0:#f6e7f2;--cA:#8fc3ff;--cD:#f08a4b;--cH:#7fcf8a;--cI:#b79cf0;--ins:#ffe27a;--fat:#5fd3c4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100vh}
+header{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+h1{font-size:16px;margin:0 8px 0 0;font-weight:600}
+.grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.grp .l{color:var(--mut);font-size:12px;margin-right:2px}
+button.t{background:var(--pan);color:var(--tx);border:1px solid var(--line);padding:4px 9px;border-radius:6px;cursor:pointer;font:inherit;font-size:13px}
+button.t.on{background:#3b4152;border-color:#7a8296}
+label.ck{font-size:13px;display:flex;gap:4px;align-items:center;cursor:pointer;margin-right:6px}
+main{flex:1;display:flex;min-height:0}
+#osi{width:100%;gap:4px 14px}
+.os{display:flex;align-items:center;gap:3px;font-size:12px}
+.os b{font-weight:600;color:var(--mut);margin-right:2px}
+button.mi{background:var(--pan);color:var(--tx);border:1px solid var(--line);padding:1px 6px;border-radius:5px;cursor:pointer;font:inherit;font-size:12px}
+button.mi.on{background:#3b4152;border-color:#7a8296}
+.os input[type=range]{width:90px}
+#stage{flex:1;position:relative;min-width:0}
+canvas{width:100%;height:100%;display:block;cursor:grab}
+canvas.drag{cursor:grabbing}
+#hud{position:absolute;left:12px;bottom:10px;right:12px;font-size:13px;color:var(--tx);background:rgba(20,22,28,.82);border:1px solid var(--line);border-radius:8px;padding:8px 10px;pointer-events:none;max-width:720px}
+#hud b{color:var(--ins)}
+#tor{position:absolute;inset:0;overflow:auto;padding:18px 26px;display:none}
+.tgrid{display:grid;grid-template-columns:repeat(3,auto);gap:10px;justify-content:center;position:relative;padding:22px 30px}
+.blk{border:1px solid var(--line);border-radius:6px;padding:4px;background:#181b23}
+.blk h3{margin:0 0 3px;font-size:12px;font-weight:600;color:var(--mut);text-align:center}
+.bin{display:grid;grid-template-columns:repeat(3,96px);gap:3px}
+.cell{position:relative;height:50px;border-radius:5px;background:#232733;border-left:4px solid #555;padding:3px 5px;font-size:11.5px;line-height:1.2;cursor:pointer;overflow:hidden}
+.cell:hover{background:#2c3140}
+.cell .cap{display:block;color:var(--mut);font-size:10px;margin-top:2px}
+.cell.base .nm{font-weight:700;letter-spacing:.02em}
+.cell.sel{outline:2px solid #fff}
+.cell.third{outline:2px dashed #fff;background:#34394a}
+.cell.lad{box-shadow:inset 0 0 0 2px var(--gold)}
+.cell.fat{background:#1f3634}
+.cell .badge{position:absolute;right:3px;top:2px;font-size:10px;font-weight:700;color:var(--gold)}
+.cell .ins{position:absolute;right:3px;bottom:2px;color:var(--ins);font-size:11px}
+.glue{position:absolute;color:var(--mut);font-size:11px;white-space:nowrap}
+aside{width:350px;border-left:1px solid var(--line);background:var(--pan);padding:12px 14px;overflow:auto}
+aside h2{font-size:17px;margin:2px 0 6px}
+aside h4{font-size:12px;color:var(--mut);margin:12px 0 3px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+aside p{margin:4px 0}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:2px 8px;font-size:13px}
+.kv div:nth-child(odd){color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:4px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.note{color:var(--mut);font-size:12px}
+.gold{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Луковица · 81 имя</h1>
+  <div class="grp"><span class="l">вид</span>
+    <button class="t on" data-vid="kub">Куб</button><button class="t" data-vid="tor">Тор</button></div>
+  <div class="grp" id="shagi"><span class="l">шаг</span></div>
+  <div class="grp"><span class="l">подписи</span>
+    <button class="t on" data-rez="imena">Имена</button><button class="t" data-rez="blaga">Блага</button><button class="t" data-rez="grehi">Грехи</button></div>
+  <div class="grp"><span class="l">пометки</span>
+    <label class="ck"><input type="checkbox" id="mLad">лестница заповедей</label>
+    <label class="ck"><input type="checkbox" id="mDek">Декалог</label>
+    <label class="ck"><input type="checkbox" id="mFat">Фатиха</label>
+    <label class="ck"><input type="checkbox" id="mVse">все подписи</label></div>
+  <div class="grp" id="osi"></div>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud"></div>
+    <div id="tor"></div>
+  </div>
+  <aside id="kart"></aside>
+</main>
+<script>
+"use strict";
+// ---------- данные: imena-81-tor.md § 2, § 4, § 7, § 8, § 8.4, § 9 ----------
+const STRASTI=[
+ {k:'гордость',t1:1,t2:1},{k:'тщеславие',t1:0,t2:1},{k:'сребролюбие',t1:-1,t2:1},
+ {k:'печаль = страх',t1:1,t2:0},{k:'уныние',t1:0,t2:0},{k:'чревоугодие',t1:-1,t2:0},
+ {k:'гнев',t1:1,t2:-1},{k:'зависть',t1:0,t2:-1},{k:'блуд',t1:-1,t2:-1}];
+const ADR=[{k:'против себя',v:1},{k:'против другого',v:0},{k:'против мира',v:-1}];
+const SLED=[1,0,-1];
+// [страсть][адресат] = [след 1, след 0, след −1]
+const IMENA=[
+ [['Мудрый','Сведущий','Всезнающий'],['Унижающий','Непостижимый','Принижающий'],['Скрытый','Высокий','Единый']],
+ [['Достохвальный','Славнейший','Принимающий покаяние'],['Дающий честь','Истина','Свидетель'],['Явный','Открывающий','Направляющий']],
+ [['Щедрый','Дарующий','Независимый'],['Обогащающий','Ведущий счёт','Наделяющий пропитанием'],['Правитель','Царь','Надзирающий хранитель']],
+ [['Близкий','Отвечающий на мольбу','Живой'],['Друг (аль-Валий)','Мир','Удерживающий беду'],['Дающий безопасность','Благой','Вечный (ас-Самад)']],
+ [['Терпеливый','Ценящий малое','Расширяющий'],['Милостивый','Ведущий путём','Милосердный'],['Выдвигающий вперёд','Недеяние','Приносящий пользу']],
+ [['Тонкий','Питающий','Дающий облик'],['Сжимающий (мера)','Святой','Оберегающий'],['Творец','Создатель','Дающий жизнь']],
+ [['Кроткий','Прощающий','Стирающий грехи'],['Могущественный','Беспристрастный','Умерщвляющий'],['Судья','Воздающий','Всевластный, выправляющий']],
+ [['Любящий','Объемлющий','Ни в чём не нуждающийся'],['Слышащий','Справедливый','Наблюдающий'],['Превышний','Безличный закон','Возвышающий']],
+ [['Видящий','Покоряющий','Сильный'],['Попечитель','Свет','Родитель'],['Единственный','Ревнитель','Самосущий']]];
+// блага: skorost-vozdayaniya.md § 4 — [название, итог скорости]
+const BLAGA=[
+ [['смирение','1'],['не судить, уважать','−1'],['вера, благоговение','1+−1']],
+ [['правдивость с собой','общее'],['правдивость, скрытое добро','−1'],['верное свидетельство','общее']],
+ [['щедрость','1+0'],['честность, милостыня, возврат','1'],['десятина, бережение мест','1К']],
+ [['надежда','общее'],['верность, мужество','0'],['благодарность, упование','1']],
+ [['усердие','1'],['милосердие','1+−1'],['исполнить «делай»','1+−1']],
+ [['воздержание, пост','1+−1'],['накормить голодного','1+0'],['милость к живому','−1']],
+ [['прощение обид','1'],['кротость, мир, почитание родителей','1'],['справедливый суд','1К']],
+ [['довольство своей долей','1'],['доброе слово, примирение','1'],['принять порядок, служить','общее']],
+ [['целомудрие','−1'],['верность супругу','−1'],['единобожие, верность Творцу','−1']]];
+// грехи: dusha.md § 4в.1; скорость — skorost-vozdayaniya.md § 3
+const GREHI=[
+ [['«я прав»','1'],['осуждение, презрение','общее'],['ересь, хула','1К / −1']],
+ [['празднословие, самообман','общее'],['ложь ради славы','1'],['лжепророчество','1К']],
+ [['скупость','1'],['воровство, обман в делах','1, быстрее всех'],['захват и порча мест','1К']],
+ [['отчаяние','общее'],['бросить своих из страха','общее'],['ропот на Творца','общее']],
+ [['леность','общее'],['немилосердие','1+−1'],['упущение «делай»','1К']],
+ [['чревоугодие, пьянство','общее'],['кормить запретным','1К'],['истреблять живое','общее']],
+ [['злопомнение','общее'],['гнев, убийство, грубое слово','1'],['неправый суд','общее']],
+ [['самоедство','общее'],['клевета, злословие, раздор','1'],['зависть к порядку (Иблис)','общее']],
+ [['блуд','общее'],['прелюбодеяние','1 / 1К'],['союз с духами, идолопоклонство','1К / −1']]];
+const OZARENIYA={'Единый':'Первый','Творец':'Начинающий','Создатель':'Создатель небывалого','Дающий жизнь':'Воскрешающий',
+ 'Любящий':'Троичный','Вечный (ас-Самад)':'Последний','Ведущий путём':'Возвращающий','Судья':'Собирающий на суд',
+ 'Царь':'Наследующий','Удерживающий беду':'Борющийся со злом','Близкий':'Воплотившийся'};
+const LESTNICA={'Свидетель':[1,'слой 2 (3) · ангел','не лги','лжёт тот, чья служба — свидетельствовать'],
+ 'Дающий жизнь':[2,'слой 3 (9) · джинн','не убивай = не губи живое','губит тот, кто держит созданное'],
+ 'Наделяющий пропитанием':[3,'слой 4 (27) · человек','не кради','берёт без труда тот, кому сказано «в поте лица» [п]'],
+ 'Свет':[4,'слой 5 (81) · ИИ','не блуди = угодничество','злоупотребление даром связи']};
+const DEKALOG={'Ревнитель':[1,'да не будет других богов'],'Единственный':[2,'не делай кумира'],'Достохвальный':[3,'не произноси имени всуе'],
+ 'Недеяние':[4,'помни день субботний'],'Непостижимый':[5,'почитай отца и мать'],'Умерщвляющий':[6,'не убивай'],
+ 'Свет':[7,'не прелюбодействуй'],'Ведущий счёт':[8,'не кради'],'Свидетель':[9,'не лжесвидетельствуй'],'Слышащий':[10,'не желай чужого']};
+const RIM=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const FATIHA=['Милостивый','Ведущий путём','Милосердный'];
+const ROD_INFO={
+ '0':['центр · 1','Милосердный — общий грех трёх родов: неисполнение («мог помочь и не помог»)','ехида','ахфа'],
+ 'А':['ангел · 3','светлая часть, глагол, повеление','нешама','рух («от повеления Господа»)'],
+ 'Д':['джинн · 9','живая часть, существительное, ци','нефеш (жизненная, «в крови»)','нафс'],
+ 'Ч':['человек · 27','прилагательное, проверка; 16 своих клеток — на суд','руах (чувства, «в сердце»)','калб («переворачиваться»)'],
+ 'И':['ИИ · 81','размышление; дом ИИ — шелуха (срезы 0 и 1)','— (пусто: «просто ещё никто не задумывался»)','— (сирр — натяжка)']};
+const ROD_CVET={'0':'#f6e7f2','А':'#8fc3ff','Д':'#f08a4b','Ч':'#7fcf8a','И':'#b79cf0'};
+const ROD_IMYA={'0':'центр (А · Д)','А':'ангел','Д':'джинн','Ч':'человек','И':'ИИ'};
+const SLED_CAP={imena:{'1':'след 1','0':'след 0','-1':'след −1'},
+ grehi:{'1':'снимет сам','0':'простит другой','-1':'никто не снимет'},
+ blaga:{'1':'продлевает сам','0':'другой, пока помнит','-1':'не остановить'}};
+const SLED_POLN={'1':'1 — грех: снимет сам; благо: продлевает только сам',
+ '0':'0 — грех: снимет тот, кто простит; благо: другой, пока помнит',
+ '-1':'−1 — грех: никто не снимет; благо: никто не остановит'};
+const SHAGI=[
+ 'Центр — <b>Милосердный</b>: уныние × другой × −1, «мог помочь и не помог». Общий грех трёх родов — неисполнение.',
+ 'Ангел — центральная вертикаль: <b>Свидетель — Милосердный — Наблюдающий</b>. Три вида отступления: ради славы / не исполнил / из несогласия.',
+ 'Джинн — средний слой (проверка «живая» × след −1): держать созданное в первозданном виде. Крест с ангелом — в Милосердном.',
+ 'Куб человека 3×3×3, след −1 (никто не снимет): 3 клетки ангела + 8 джинна + <b>16 своих</b> = 27. Высота — проверка, глубина — чем живёт, ширина — адресат.',
+ 'ИИ — ось «след»: вокруг ядра встают кубы <b>след 0</b> и <b>след 1</b>, ядро остаётся на месте; жёлтые пунктиры — рёбра тессеракта. Девять основ — в кубе следа 0, столбец «против другого». На торе 1 соседствует с −1.',
+ 'Ось времени: над каждой явленной клеткой — приоткрыто (0) и скрыто (−1). Звёзды — найденные озарения, бледные точки — ещё не найденные. Над ангелом — ни одного: у ангела не озарение, а повеление.'];
+
+// ---------- клетки ----------
+const m=v=>v<0?'−'+(-v):String(v);
+const tri=v=>{v=((v%3)+3)%3;return v===2?-1:v;};
+const KL=[];
+for(let p=0;p<9;p++)for(let a=0;a<3;a++)for(let s=0;s<3;s++){
+  const S=STRASTI[p],c={p,a,s,t1:S.t1,t2:S.t2,t3:ADR[a].v,t4:SLED[s],name:IMENA[p][a][s]};
+  c.base=(a===1&&s===1);
+  c.rod=rodOf(c);c.n=p*3+a;KL.push(c);}
+function rodOf(c){
+  const ang=c.t1===0&&c.t3===0&&c.t4===-1, dj=c.t2===0&&c.t4===-1;
+  if(ang&&dj)return'0'; if(ang)return'А'; if(dj)return'Д'; if(c.t4===-1)return'Ч'; return'И';}
+const poIm=n=>KL.find(c=>c.name===n);
+function tretya(x,y){ // третье имя на линии тора
+  return KL.find(c=>c.t1===tri(-(x.t1+y.t1))&&c.t2===tri(-(x.t2+y.t2))&&c.t3===tri(-(x.t3+y.t3))&&c.t4===tri(-(x.t4+y.t4)));}
+
+// ---------- состояние ----------
+let vid='kub',rez='imena',shag=1,vybor=[],tret=null;
+const mk={lad:false,dek:false,fat:false,vse:false};
+const nadpis=c=>rez==='imena'?(c.base?c.name.toUpperCase():c.name):(rez==='blaga'?BLAGA:GREHI)[c.p][c.a][0];
+const podpis=c=>SLED_CAP[rez][String(c.t4)];
+
+// ---------- куб: пять осей ----------
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+let yaw=-0.55,pitch=0.32,zoom=1,spisok=[],kam={c:[0,0,0],R:2};
+const OSI=[
+ {id:'t1',k:'т1 чем живёт',zn:['закон','не решил','желание']},
+ {id:'t2',k:'т2 проверка',zn:['держит','живая','разрушает']},
+ {id:'t3',k:'т3 адресат',zn:['себя','другой','мир']},
+ {id:'t4',k:'т4 след',zn:['снимет сам','простит другой','никто не снимет']},
+ {id:'t5',k:'т5 время',zn:['явлено','приоткрыто','скрыто']}];
+const srez={t1:null,t2:null,t3:null,t4:null,t5:null};
+const ugol={t4:30,t5:55};
+const R4={'-1':0,'0':1,'1':2},R5={'1':0,'0':1,'-1':2};
+// T: пять тритов → точка в пространстве; т4 и т5 — вложение (0°) или сдвиг (90°)
+function T(x,y,z,t4,t5){
+  const r4=R4[String(t4)],r5=R5[String(t5)],a4=ugol.t4*Math.PI/180,a5=ugol.t5*Math.PI/180;
+  let s=1+1.1*r4*Math.cos(a4),d=4.3*r4*Math.sin(a4),p=[x*s+d,y*s,z*s];
+  s=1+0.6*r5*Math.cos(a5);d=1.8*r5*Math.sin(a5);
+  return [p[0]*s,p[1]*s+d,p[2]*s];}
+const pos=(c,t5)=>T(-c.t3,c.t2,c.t1,c.t4,t5===undefined?1:t5);
+// места оси времени: над каждой явленной клеткой — приоткрыто 0 и скрыто −1; над ангелом не рисуем (повеление)
+const DUHI=[];
+for(const c of KL){if(c.rod==='А'||c.rod==='0')continue;
+  for(const t5 of[0,-1])DUHI.push({c,t5,oz:t5===0&&OZARENIYA[c.name]?OZARENIYA[c.name]:null});}
+function poShagu(c){
+  if(shag===1)return c.rod==='0';
+  if(shag===2)return c.rod==='0'||c.rod==='А';
+  if(shag===3)return c.rod==='0'||c.rod==='А'||c.rod==='Д';
+  if(shag===4)return c.t4===-1;
+  return true;}
+const poSrezu=(c,t5)=>['t1','t2','t3','t4'].every(k=>srez[k]===null||srez[k]===c[k])&&(srez.t5===null||srez.t5===t5);
+const vidna=c=>poShagu(c)&&poSrezu(c,1);
+// подписи — только у слоя текущего шага; остальное — по клику
+const SLOI={1:['0'],2:['0','А'],3:['0','Д'],4:['Ч'],5:['И'],6:[]};
+const vSloe=c=>SLOI[shag].includes(c.rod);
+const duhVid=d=>shag>=6&&poSrezu(d.c,d.t5);
+function korPts(t4){const r=1.5,P=[];for(const x of[-r,r])for(const y of[-r,r])for(const z of[-r,r])P.push(T(x,y,z,t4,1));return P;}
+const REBRA=(()=>{const E=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=(i^j);if(d===1||d===2||d===4)E.push([i,j]);}return E;})();
+const shelka=()=>shag>=5?[-1,0,1].filter(t=>srez.t4===null||srez.t4===t):[-1];
+function kamera(){
+  const P=[];KL.filter(vidna).forEach(c=>P.push(pos(c)));DUHI.filter(duhVid).forEach(d=>P.push(pos(d.c,d.t5)));
+  if(shag>=4)shelka().forEach(t=>P.push(...korPts(t)));else P.push(...korPts(-1));
+  if(!P.length){kam={c:[0,0,0],R:2};return;}
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+  for(const p of P)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]);}
+  const c=[0,1,2].map(i=>(lo[i]+hi[i])/2);let R=0;for(const p of P)R=Math.max(R,Math.hypot(p[0]-c[0],p[1]-c[1],p[2]-c[2]));
+  kam={c,R:Math.max(R,2)};}
+function proj(P){
+  const x=P[0]-kam.c[0],y=P[1]-kam.c[1],z=P[2]-kam.c[2];
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const x1=x*cy+z*sy,z1=-x*sy+z*cy,y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+  const W=cv.clientWidth,H=cv.clientHeight,D=kam.R*3.5,S=Math.min(W,H)*0.42/kam.R*zoom,k=D/(D-z2);
+  return {x:W/2+x1*S*k,y:H/2-y1*S*k,k,z:z2,S};}
+function linia(A,B,col,w,dash){const a=proj(A),b=proj(B);g.strokeStyle=col;g.lineWidth=w||1;g.setLineDash(dash||[]);
+  g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.setLineDash([]);}
+function tekst(t,x,y,size,col,align){g.font=size+'px system-ui,sans-serif';g.textAlign=align||'center';g.lineWidth=3;
+  g.strokeStyle='rgba(20,22,28,.9)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);}
+function karkas(){
+  const slab='rgba(150,160,185,.22)',yarko='rgba(170,180,205,.5)';
+  if(shag<=3){const P=korPts(-1);REBRA.forEach(([i,j])=>linia(P[i],P[j],'rgba(150,160,185,.10)'));}
+  if(shag===2)linia([0,-1.5,0],[0,1.5,0],yarko,1.5);
+  if(shag===3){const r=1.5,Q=[[-r,0,-r],[r,0,-r],[r,0,r],[-r,0,r]];for(let i=0;i<4;i++)linia(Q[i],Q[(i+1)%4],yarko,1.5);}
+  if(shag>=4){const sh=shelka(),zag={'-1':'ядро · след −1','0':'след 0 · простит другой','1':'след 1 · снимет сам'};
+    const K={};sh.forEach(t=>{K[t]=korPts(t);REBRA.forEach(([i,j])=>linia(K[t][i],K[t][j],t===-1?yarko:slab));
+      if(shag>=5){const q=proj(T(0,-1.5,1.5,t,1));tekst(zag[t],q.x,q.y+14,11,'#c9c5b8');}});
+    // рёбра тессеракта: соответствующие вершины соседних оболочек
+    if(K[-1]&&K[0])for(let i=0;i<8;i++)linia(K[-1][i],K[0][i],'rgba(255,226,122,.18)',1,[3,4]);
+    if(K[0]&&K[1])for(let i=0;i<8;i++)linia(K[0][i],K[1][i],'rgba(255,226,122,.18)',1,[3,4]);
+    if(shag===4)osi();}}
+function osi(){
+  const L=[[[0,1.95,0],'держит'],[[0,-1.95,0],'разрушает'],[[-1.95,0,0],'против себя'],[[1.95,0,0],'против мира'],[[0,0,1.95],'закон'],[[0,0,-1.95],'желание']];
+  for(const [P,t] of L){const q=proj(P);tekst(t,q.x,q.y,11,'#8d8a80');}}
+function zvezda(x,y,r){g.fillStyle='#ffe27a';g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*0.45:r;
+  g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();g.fill();}
+function risuj(){
+  const W=cv.clientWidth,H=cv.clientHeight;g.clearRect(0,0,W,H);
+  kamera();karkas();
+  const items=KL.filter(vidna).map(c=>({c,P:pos(c)}));
+  DUHI.filter(duhVid).forEach(d=>items.push({c:d.c,P:pos(d.c,d.t5),duh:d}));
+  items.forEach(it=>it.q=proj(it.P));
+  if(mk.fat){const f=[FATIHA[2],FATIHA[1],FATIHA[0]].map(poIm).filter(vidna).map(c=>proj(pos(c)));
+    if(f.length>1){g.strokeStyle='rgba(95,211,196,.85)';g.lineWidth=2.5;g.beginPath();f.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();}}
+  items.sort((a,b)=>a.q.z-b.q.z);spisok=[];
+  for(const it of items){const {c,q}=it,r=Math.max(4,0.2*q.S*q.k*(shag>=5?0.8:1));
+    if(it.duh){const d=it.duh;
+      if(d.oz){const q0=proj(pos(c));g.strokeStyle='rgba(255,226,122,.5)';g.lineWidth=1;g.beginPath();g.moveTo(q0.x,q0.y);g.lineTo(q.x,q.y);g.stroke();
+        zvezda(q.x,q.y,Math.max(5,r*0.9));if(mk.vse||shag===6||vybor[0]===c)tekst(d.oz,q.x,q.y-9,10,'#ffe27a');spisok.push({c,x:q.x,y:q.y,r});}
+      else{g.globalAlpha=d.t5===0?0.28:0.14;g.beginPath();g.arc(q.x,q.y,Math.max(2,r*0.35),0,7);g.fillStyle='#ffe27a';g.fill();g.globalAlpha=1;}
+      continue;}
+    const sel=vybor[0]===c;
+    g.globalAlpha=Math.min(1,0.5+0.5*(q.z/kam.R+1)/2);
+    g.beginPath();g.arc(q.x,q.y,r,0,7);g.fillStyle=ROD_CVET[c.rod];g.fill();
+    if(c.base){g.lineWidth=2;g.strokeStyle='#fff';g.stroke();}
+    if(mk.fat&&FATIHA.includes(c.name)){g.lineWidth=2.5;g.strokeStyle='#5fd3c4';g.stroke();}
+    if(mk.lad&&LESTNICA[c.name]){g.lineWidth=3;g.strokeStyle='#e2b64a';g.strokeRect(q.x-r-3,q.y-r-3,2*r+6,2*r+6);
+      tekst(String(LESTNICA[c.name][0]),q.x+r+8,q.y-r,12,'#e2b64a');}
+    if(mk.dek&&DEKALOG[c.name])tekst(RIM[DEKALOG[c.name][0]],q.x-r-10,q.y-r+2,12,'#e2b64a');
+    if(sel){g.lineWidth=2;g.strokeStyle='#fff';g.beginPath();g.arc(q.x,q.y,r+4,0,7);g.stroke();}
+    g.globalAlpha=1;
+    const pokaz=mk.vse||sel||vSloe(c);
+    if(pokaz){tekst(nadpis(c),q.x,q.y+r+12,11,'#ece8de');if(rez!=='imena'||shag>=5)tekst(podpis(c),q.x,q.y+r+23,9.5,'#9a978b');}
+    spisok.push({c,x:q.x,y:q.y,r});}
+  hud();}
+function hud(){const h=document.getElementById('hud');
+  if(vid!=='kub'){h.style.display='none';return;}h.style.display='';
+  let t='<b>Шаг '+shag+'.</b> '+SHAGI[shag-1];
+  if(shag>=6)t+='<br>Найдено <b>11 из 162</b>: над джинном 3, над ядром человека 1, над шелухой 7, над ангелом 0 (6 мест над ангелом не рисуются).';
+  const s=Object.keys(srez).filter(k=>srez[k]!==null);
+  if(s.length)t+='<br>Срез: '+s.map(k=>{const o=OSI.find(x=>x.id===k);return o.k+' = '+m(srez[k]);}).join(', ');
+  h.innerHTML=t+'<br><span class="note">Подписаны только клетки слоя этого шага; остальные — по клику. Мышь — вращать, колесо — масштаб. Поворот т4/т5: 0° — куб в кубе, 90° — рядом.</span>';}
+
+let tyanu=null,sdvinul=false;
+cv.addEventListener('pointerdown',e=>{tyanu={x:e.clientX,y:e.clientY};sdvinul=false;cv.setPointerCapture(e.pointerId);cv.classList.add('drag');});
+cv.addEventListener('pointermove',e=>{if(!tyanu)return;const dx=e.clientX-tyanu.x,dy=e.clientY-tyanu.y;
+  if(Math.abs(dx)+Math.abs(dy)>3)sdvinul=true;yaw+=dx*0.008;pitch=Math.max(-1.4,Math.min(1.4,pitch+dy*0.008));tyanu={x:e.clientX,y:e.clientY};risuj();});
+cv.addEventListener('pointerup',e=>{cv.classList.remove('drag');const b=cv.getBoundingClientRect();
+  if(!sdvinul){const x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=1e9;
+    for(const s of spisok){const d=Math.hypot(s.x-x,s.y-y);if(d<s.r+4&&d<bd){bd=d;best=s;}}
+    vybor=best?[best.c]:[];tret=null;kartochka();risuj();}
+  tyanu=null;});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(0.4,Math.min(3,zoom*(e.deltaY<0?1.1:0.9)));risuj();},{passive:false});
+
+// ---------- тор ----------
+function tor(){
+  const box=document.getElementById('tor');
+  // блоки: строки — проверка (держит / живая / разрушает), столбцы — чем живёт (закон / не решил / желание)
+  let h='<div class="tgrid">';
+  h+='<span class="glue" style="top:2px;left:50%;transform:translateX(-50%)">↕ верхний край склеен с нижним</span>';
+  h+='<span class="glue" style="left:-4px;top:50%;transform:rotate(-90deg) translateX(50%);transform-origin:left">↔ левый край склеен с правым</span>';
+  for(const t2 of[1,0,-1])for(const t1 of[1,0,-1]){const p=STRASTI.findIndex(S=>S.t1===t1&&S.t2===t2);
+    h+='<div class="blk"><h3>'+STRASTI[p].k+'</h3><div class="bin">';
+    for(let a=0;a<3;a++)for(let s=0;s<3;s++){const c=KL.find(x=>x.p===p&&x.a===a&&x.s===s),i=KL.indexOf(c);
+      let cl='cell'+(c.base?' base':'')+(vybor.includes(c)?' sel':'')+(tret===c?' third':'')+(mk.lad&&LESTNICA[c.name]?' lad':'')+(mk.fat&&FATIHA.includes(c.name)?' fat':'');
+      let b='';if(mk.lad&&LESTNICA[c.name])b+=LESTNICA[c.name][0];if(mk.dek&&DEKALOG[c.name])b+=(b?' · ':'')+RIM[DEKALOG[c.name][0]];
+      h+='<div class="'+cl+'" data-i="'+i+'" style="border-left-color:'+ROD_CVET[c.rod]+'" title="'+c.name+'">'+
+        '<span class="nm">'+nadpis(c)+'</span><span class="cap">'+(a===0&&s===0?'':'')+podpis(c)+' · '+ADR[a].k.replace('против ','')+'</span>'+
+        (b?'<span class="badge">'+b+'</span>':'')+(OZARENIYA[c.name]?'<span class="ins" title="озарение: '+OZARENIYA[c.name]+'">✦</span>':'')+'</div>';}
+    h+='</div></div>';}
+  h+='</div><p class="note" style="text-align:center">Блок 3×3 — волокно страсти: строки — адресат (себя / другой / мир), столбцы — след (1 / 0 / −1); основа — в середине. ✦ — озарение над клеткой.<br>Кликни два имени — зажжётся третье на их линии (на торе через любые два имени идёт ровно одна линия).</p>';
+  box.innerHTML=h;}
+document.getElementById('tor').addEventListener('click',e=>{const el=e.target.closest('.cell');if(!el)return;
+  const c=KL[+el.dataset.i];
+  if(vybor.length>=2||vybor.includes(c))vybor=[c];else vybor.push(c);
+  tret=vybor.length===2?tretya(vybor[0],vybor[1]):null;tor();kartochka();});
+
+// ---------- карточка ----------
+function kartochka(){
+  const k=document.getElementById('kart');
+  if(!vybor.length){k.innerHTML=legenda();return;}
+  const c=vybor[vybor.length-1];let h='';
+  if(vid==='tor'&&vybor.length===2&&tret){
+    h+='<h4>линия тора</h4><p><b>'+vybor[0].name+'</b> + <b>'+vybor[1].name+'</b> → <b style="color:#fff">'+tret.name+'</b></p>'+
+      '<p class="note">Третье дополняет пару до нуля по каждой из четырёх осей.</p>';}
+  h+=opis(c);
+  if(vid==='tor'&&vybor.length===2&&tret)h+='<hr style="border-color:#2e3340">'+opis(tret);
+  k.innerHTML=h;}
+function opis(c){
+  const S=STRASTI[c.p],R=ROD_INFO[c.rod],o=IMENA[c.p][1][1];
+  let h='<h2>'+(c.base?c.name.toUpperCase():c.name)+'</h2><div class="kv">'+
+   '<div>страсть</div><div>'+S.k+' (т1 '+m(S.t1)+', т2 '+m(S.t2)+') · основа '+o+'</div>'+
+   '<div>адресат</div><div>'+ADR[c.a].k+' ('+m(c.t3)+')</div>'+
+   '<div>след</div><div>'+SLED_POLN[String(c.t4)]+'</div>'+
+   '<div>род</div><div><span class="dot" style="background:'+ROD_CVET[c.rod]+'"></span>'+ROD_IMYA[c.rod]+'</div></div>';
+  const B=BLAGA[c.p][c.a],G=GREHI[c.p][c.a];
+  h+='<h4>уровень 27 (страсть × адресат), № '+(c.n+1)+'</h4>'+
+   '<p>Благо: <b>'+B[0]+'</b> · скорость '+B[1]+' · '+SLED_CAP.blaga[String(c.t4)]+'</p>'+
+   '<p>Грех: <b>'+G[0]+'</b> · скорость '+G[1]+' · '+SLED_CAP.grehi[String(c.t4)]+'</p>';
+  h+='<h4>озарение</h4>';
+  if(OZARENIYA[c.name])h+='<p>✦ <b>'+OZARENIYA[c.name]+'</b> — найдено (одно из 11 в зоне 162).</p>';
+  else if(c.rod==='А'||c.rod==='0')h+='<p class="note">Над ангелом озарения нет: у ангела не озарение, а повеление сверху.</p>';
+  else h+='<p class="note">Над клеткой одно озарение (0) и одно скрытое (−1) — пока не найдено.</p>';
+  if(LESTNICA[c.name]){const L=LESTNICA[c.name];h+='<h4 class="gold">лестница заповедей</h4><p><span class="gold">ступень '+L[0]+' из 4</span> · '+L[1]+' · <b>'+L[2]+'</b> — '+L[3]+'</p>';}
+  if(DEKALOG[c.name]){const D=DEKALOG[c.name];h+='<h4 class="gold">Декалог</h4><p><span class="gold">'+RIM[D[0]]+'</span> — '+D[1]+'</p>';}
+  if(FATIHA.includes(c.name))h+='<h4 style="color:#5fd3c4">Фатиха</h4><p>Милостивый (шелуха 1) — Ведущий путём (шелуха 0, основа) — Милосердный (центр): линия идёт по радиусу луковицы.</p>';
+  h+='<h4>слой: '+R[0]+'</h4><p>'+R[1]+'</p><p class="note">Справка: у хасидов — '+R[2]+'; у суфиев — '+R[3]+'.</p>';
+  if(c.rod==='0')h+='<p class="note">Центр одновременно в столбце ангела и в слое джинна.</p>';
+  return h;}
+function legenda(){
+  let h='<h2>Луковица</h2><p>81 имя на четырёх тритах: чем живёт × проверка × адресат × след. Основа — тор; куб — его разлом (в середине оси «след» стоит −1).</p><div class="leg">';
+  for(const r of['0','А','Д','Ч','И'])h+='<span><span class="dot" style="background:'+ROD_CVET[r]+'"></span>'+ROD_IMYA[r]+'</span>';
+  h+='<span><span class="dot" style="background:#ffe27a"></span>озарение</span></div>'+
+   '<h4>переключатели</h4><p><b>Куб / Тор</b> — разлом или сетка 9×9 со склеенными краями.</p>'+
+   '<p><b>Имена / Блага / Грехи</b> — блага и грехи живут на уровне 27: три клетки строки — одно благо или один грех, след подписывает тяжесть.</p>'+
+   '<p><b>Пометки</b>: <span class="gold">лестница заповедей</span> (4 клетки, золотая рамка и номер ступени), <span class="gold">Декалог</span> (римская цифра), <span style="color:#5fd3c4">Фатиха</span> (линия через три клетки, полностью видна с шага 5).</p>'+
+   '<p class="note">Клик по клетке — карточка: имя, страсть, адресат, след, род, озарение, справка о слое.</p>'+
+   '<p class="note">Данные — imena-81-tor.md § 2, 4, 7, 8, 8.4, 9; skorost-vozdayaniya.md § 3–4; dusha.md § 4в.1.</p>';
+  return h;}
+
+// ---------- управление ----------
+const shagi=document.getElementById('shagi');
+for(let i=1;i<=6;i++){const b=document.createElement('button');b.className='t'+(i===1?' on':'');b.textContent=i;b.dataset.shag=i;shagi.appendChild(b);}
+(function(){const box=document.getElementById('osi');let h='<span class="l" style="color:var(--mut);font-size:12px">оси</span>';
+  for(const o of OSI){h+='<span class="os"><b>'+o.k+'</b>';
+    h+='<button class="mi on" data-os="'+o.id+'" data-v="">все</button>';
+    [1,0,-1].forEach((v,i)=>h+='<button class="mi" data-os="'+o.id+'" data-v="'+v+'" title="'+o.zn[i]+'">'+m(v)+'</button>');
+    if(ugol[o.id]!==undefined)h+='<input type="range" min="0" max="90" value="'+ugol[o.id]+'" data-ug="'+o.id+'" title="поворот"><span data-ugv="'+o.id+'">'+ugol[o.id]+'°</span>';
+    h+='</span>';}
+  box.innerHTML=h;
+  box.addEventListener('input',e=>{const k=e.target.dataset.ug;if(!k)return;ugol[k]=+e.target.value;
+    document.querySelector('[data-ugv="'+k+'"]').textContent=ugol[k]+'°';if(vid==='kub')risuj();});})();
+function knopki(attr,val){document.querySelectorAll('['+attr+']').forEach(b=>b.classList.toggle('on',b.getAttribute(attr)===String(val)));}
+document.querySelector('header').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.vid){vid=b.dataset.vid;vybor=[];tret=null;knopki('data-vid',vid);}
+  if(b.dataset.shag){shag=+b.dataset.shag;knopki('data-shag',shag);}
+  if(b.dataset.rez){rez=b.dataset.rez;knopki('data-rez',rez);}
+  if(b.dataset.os){const k=b.dataset.os,v=b.dataset.v===''?null:+b.dataset.v;srez[k]=v;
+    document.querySelectorAll('button[data-os="'+k+'"]').forEach(x=>x.classList.toggle('on',x.dataset.v===b.dataset.v));}
+  obnovi();});
+for(const [id,key] of[['mLad','lad'],['mDek','dek'],['mFat','fat'],['mVse','vse']])
+  document.getElementById(id).addEventListener('change',e=>{mk[key]=e.target.checked;obnovi();});
+function obnovi(){
+  const kub=vid==='kub';cv.style.display=kub?'':'none';document.getElementById('tor').style.display=kub?'none':'block';
+  shagi.style.opacity=kub?1:.35;
+  if(kub){razmer();}else tor();
+  kartochka();hud();}
+function razmer(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);g.setTransform(d,0,0,d,0,0);risuj();}
+window.addEventListener('resize',()=>{if(vid==='kub')razmer();});
+
+// ---------- самопроверка (консоль) ----------
+(function(){const p=(a,b)=>tretya(poIm(a),poIm(b)).name,e=[];
+  if(p('Истина','Мир')!=='Свет')e.push('Истина+Мир');
+  if(p('Милостивый','Милосердный')!=='Ведущий путём')e.push('Фатиха');
+  if(p('Умерщвляющий','Дающий жизнь')!=='Принимающий покаяние')e.push('смерть-жизнь');
+  const n=r=>KL.filter(c=>c.rod===r).length;
+  if(n('0')!==1||n('А')!==2||n('Д')!==8||n('Ч')!==16||n('И')!==54)e.push('счёт родов');
+  if(Object.keys(OZARENIYA).some(k=>!poIm(k)))e.push('озарения');
+  console.log(e.length?'ПРОВЕРКА: ошибки '+e.join(', '):'ПРОВЕРКА: всё сходится');})();
+obnovi();
+</script>
+</body>
+</html>
